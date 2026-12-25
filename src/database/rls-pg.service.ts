@@ -1,6 +1,7 @@
 // [Oultra29] Wrapper transaksi PostgreSQL (pg) dengan konteks RLS OPD per transaksi
 import { BadRequestException, Injectable, OnModuleDestroy } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
+import { requireCurrentOpdContext } from './context/opd-context.storage';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -34,6 +35,19 @@ export class RlsPgService implements OnModuleDestroy {
       throw new BadRequestException(`[Oultra29] ${label} tidak valid.`);
     }
     return trimmed.toLowerCase();
+  }
+
+  async runInCurrentOpdTransaction<T>(
+    fn: (client: PoolClient) => Promise<T>,
+  ): Promise<T> {
+    let ctx: RlsContext;
+    try {
+      ctx = requireCurrentOpdContext();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Konteks OPD tidak tersedia.';
+      throw new BadRequestException(message);
+    }
+    return this.runInOpdTransaction(ctx, fn);
   }
 
   async runInOpdTransaction<T>(
