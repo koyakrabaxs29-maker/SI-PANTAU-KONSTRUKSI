@@ -27,7 +27,7 @@ export function useBsreQueue({ baseUrl, scope, pollIntervalMs = 15_000 }: UseBsr
 
     try {
       setError(null);
-      const rows = await fetchBsreQueue(baseUrl, scope, controller.signal);
+      const rows = await fetchBsreQueue(scope, { baseUrl, signal: controller.signal });
       setItems(rows);
     } catch (err) {
       if ((err as { name?: string })?.name === "AbortError") return;
