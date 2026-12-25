@@ -1,4 +1,13 @@
 import { APP_IDENTITY } from "@sipantau/shared";
+
+// [Oultra29] Resolusi base URL API: prioritas argumen -> VITE_API_BASE_URL -> relatif ('/api' via Vite proxy)
+function resolveBsreBaseUrl(baseUrl?: string): string {
+  const envBase =
+    (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+      ?.VITE_API_BASE_URL ?? '';
+  const chosen = (baseUrl ?? envBase).trim();
+  return chosen.replace(/\/+$/, '');
+}
 import type { BsreQueueItem } from "../components/BsreQueueTable.js";
 
 export interface TenantRequestScope {
@@ -37,12 +46,12 @@ function buildScopeHeaders(scope: TenantRequestScope, requestId: string): Record
 }
 
 export async function fetchBsreQueue(
-  baseUrl: string,
+  baseUrl?: string,
   scope: TenantRequestScope,
   signal?: AbortSignal,
 ): Promise<BsreQueueItem[]> {
   const requestId = `bsre-list-${Date.now()}`;
-  const url = `${baseUrl.replace(/\/+$/, "")}${APP_IDENTITY.apiPrefix}/disbursements/bsre-queue`;
+  const url = `${resolveBsreBaseUrl(baseUrl)}${APP_IDENTITY.apiPrefix}/disbursements/bsre-queue`;
 
   const res = await fetch(url, {
     method: "GET",
@@ -59,12 +68,12 @@ export async function fetchBsreQueue(
 }
 
 export async function retryBsreSigningJob(
-  baseUrl: string,
+  baseUrl?: string,
   scope: TenantRequestScope,
   input: RetryBsreJobInput,
 ): Promise<RetryBsreJobResponse> {
   const requestId = `bsre-retry:${input.jobId}:${input.documentSha256.slice(0, 12)}`;
-  const url = `${baseUrl.replace(/\/+$/, "")}${APP_IDENTITY.apiPrefix}/disbursements/${encodeURIComponent(
+  const url = `${resolveBsreBaseUrl(baseUrl)}${APP_IDENTITY.apiPrefix}/disbursements/${encodeURIComponent(
     input.disbursementId,
   )}/sign-spm`;
 
