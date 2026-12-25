@@ -17,6 +17,12 @@ importers:
 
   apps/android: {}
 
+  apps/api:
+    dependencies:
+      '@sipantau/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+
   apps/backend:
     dependencies:
       '@sipantau/shared':
