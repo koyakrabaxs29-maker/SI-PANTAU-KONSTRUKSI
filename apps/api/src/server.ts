@@ -8,8 +8,17 @@ import {
   type SignSpmRequestBody,
 } from './routes/bsreQueue.ts';
 
-const port = Number(globalThis.process?.env?.PORT ?? 4010);
-const host = globalThis.process?.env?.HOST ?? '127.0.0.1';
+// [Oultra29] Helper baca env aman tanpa deklarasi global process
+function readRuntimeEnv(): Record<string, string | undefined> {
+  const g = globalThis as unknown as {
+    process?: { env?: Record<string, string | undefined> };
+  };
+  return g.process?.env ?? {};
+}
+
+const runtimeEnv = readRuntimeEnv();
+const port = Number(runtimeEnv.PORT ?? 4010);
+const host = runtimeEnv.HOST ?? '127.0.0.1';
 
 type JsonBodyStream = {
   on(event: 'data', listener: (chunk: Uint8Array) => void): void;
