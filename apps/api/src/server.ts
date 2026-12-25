@@ -8,15 +8,37 @@ import {
   type SignSpmRequestBody,
 } from './routes/bsreQueue.ts';
 
-const port = Number(process.env.PORT ?? 4010);
-const host = process.env.HOST ?? '127.0.0.1';
+const port = Number(globalThis.process?.env?.PORT ?? 4010);
+const host = globalThis.process?.env?.HOST ?? '127.0.0.1';
 
-function readJsonBody(req: http.IncomingMessage): Promise<SignSpmRequestBody> {
+type JsonBodyStream = {
+  on(event: 'data', listener: (chunk: Uint8Array) => void): void;
+  on(event: 'end', listener: () => void): void;
+  on(event: 'error', listener: (err: unknown) => void): void;
+};
+
+function readJsonBody(req: JsonBodyStream): Promise<SignSpmRequestBody> {
   return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    req.on('data', (chunk: Buffer) => chunks.push(chunk));
+    const chunks: Uint8Array[] = [];
+    const decoder = new TextDecoder('utf-8');
+
+    req.on('data', (chunk: Uint8Array) => {
+      chunks.push(chunk);
+    });
+
     req.on('end', () => {
-      const raw = Buffer.concat(chunks).toString('utf8').trim();
+      const totalLen = chunks.reduce((sum, part) => sum + part.byteLength, 0);
+      if (totalLen === 0) {
+        resolve({});
+        return;
+      }
+      const merged = new Uint8Array(totalLen);
+      let offset = 0;
+      for (const part of chunks) {
+        merged.set(part, offset);
+        offset += part.byteLength;
+      }
+      const raw = decoder.decode(merged).trim();
       if (!raw) {
         resolve({});
         return;
@@ -27,6 +49,7 @@ function readJsonBody(req: http.IncomingMessage): Promise<SignSpmRequestBody> {
         reject(new Error('INVALID_JSON_BODY'));
       }
     });
+
     req.on('error', reject);
   });
 }
@@ -35,8 +58,10 @@ const server = http.createServer((req, res) => {
   void (async () => {
     const method = req.method ?? 'GET';
     const urlPath = (req.url ?? '/').split('?')[0];
+    const headers = req.headers as Record<string, string | string[] | undefined>;
+    const rawAuditHeader = headers[APP_IDENTITY.auditHeader];
     const requestId =
-      (req.headers[APP_IDENTITY.auditHeader] as string | undefined) ??
+      (Array.isArray(rawAuditHeader) ? rawAuditHeader[0] : rawAuditHeader) ??
       `req-${Date.now()}`;
 
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -75,7 +100,7 @@ const server = http.createServer((req, res) => {
       const disbursementId = decodeURIComponent(signMatch[1]);
       let body: SignSpmRequestBody;
       try {
-        body = await readJsonBody(req);
+        body = await readJsonBody(req as unknown as JsonBodyStream);
       } catch {
         res.writeHead(400);
         res.end(JSON.stringify({ error: 'INVALID_JSON_BODY', requestId }));
