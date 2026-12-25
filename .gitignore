@@ -4,3 +4,4 @@ node_modules/
 dist/
 backups/git-bundles/*.bundle
 backups/git-bundles/*.json
+backups/
