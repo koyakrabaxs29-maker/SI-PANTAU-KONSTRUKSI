@@ -1,0 +1,37 @@
+:root {
+  --sp-brand-navy: #0F2942;
+  --sp-canvas-light: #F4F6F8;
+  --sp-surface-card: #FFFFFF;
+  --sp-border-hairline: #CBD5E1;
+  --sp-verified-emerald: #047857;
+  --sp-warning-amber: #B45309;
+  --sp-blocked-crimson: #B91C1C;
+  --sp-audit-blue: #1D4ED8;
+  --sp-sidebar-width: 240px;
+}
+
+.sp-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-shell {
+  display: grid;
+  grid-template-columns: var(--sp-sidebar-width) 1fr;
+  min-height: 100vh;
+  background-color: var(--sp-canvas-light);
+  color: #0F172A;
+}
+
+.sp-sidebar {
+  background-color: var(--sp-brand-navy);
+  color: #F8FAFC;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sp-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--sp-surface-card);
+  border-bottom: 1px solid var(--sp-border-hairline);
+}

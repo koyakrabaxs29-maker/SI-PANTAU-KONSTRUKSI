@@ -1,0 +1,93 @@
+import { StrictMode, useState } from "react";
+import { createRoot } from "react-dom/client";
+import "./styles/sipantau-theme.css";
+import { AppShell, type NavItem } from "./shell/AppShell.js";
+import { ConstructionProgressPage } from "./features/progress/pages/ConstructionProgressPage.js";
+import { DisbursementVerificationPage } from "./features/disbursements/pages/DisbursementVerificationPage.js";
+
+function PreviewApp() {
+  const [tab, setTab] = useState<"progress" | "verify">("progress");
+  const [year, setYear] = useState<number>(2026);
+
+  const navItems: NavItem[] = [
+    { id: "progress", label: "Progres & Deviasi", href: "#progress", active: tab === "progress" },
+    { id: "verify", label: "Verifikasi SPP-LS", href: "#verify", active: tab === "verify" },
+  ];
+
+  return (
+    <AppShell
+      scope={{
+        opdName: "DPUPR Kabupaten Karimun",
+        opdId: "opd-karimun-01",
+        tahunAnggaran: year,
+        actorRole: "PPK_SKPD",
+      }}
+      navItems={navItems}
+      onChangeFiscalYear={setYear}
+    >
+      <div className="mb-4 flex gap-2">
+        <button
+          type="button"
+          onClick={() => setTab("progress")}
+          className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900"
+        >
+          Progres & Audit
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("verify")}
+          className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900"
+        >
+          Verifikasi SPP-LS
+        </button>
+      </div>
+
+      {tab === "progress" ? (
+        <ConstructionProgressPage
+          paketCode="KRM-2026-04"
+          paketName="Peningkatan Jalan Lingkar Kundur"
+          plannedPct={68}
+          actualPct={54}
+          contractValueFormatted="Rp 4.850.000.000"
+          planFrame={{
+            url: "https://placehold.co/800x400/0F2942/FFFFFF?text=Rencana+Teknis",
+            label: "Gambar Rencana / Shop Drawing",
+            capturedAtIso: "2026-10-01",
+          }}
+          fieldFrame={{
+            url: "https://placehold.co/800x400/1E293B/E2E8F0?text=Foto+Lapangan+Geotag",
+            label: "Bukti Lapangan Terkunci",
+            coords: "0.8124, 103.4312",
+            sha256Prefix: "9f86d081",
+          }}
+          auditRows={[
+            {
+              id: "aud-1",
+              createdAt: "2026-12-20 09:15",
+              actorUserId: "usr-ppkom",
+              roleCode: "PPKOM",
+              action: "VALIDATE_BA_PROGRESS",
+              entityId: "BA-01",
+              summary: "Bobot fisik 54% tervalidasi",
+            },
+          ]}
+        />
+      ) : (
+        <DisbursementVerificationPage
+          disbursementId="SPP-LS-002"
+          hasKpa={false}
+          actorRole="PPK_SKPD"
+          status="SPP_DRAFT"
+          onSubmitVerification={() => undefined}
+          onSignSpm={() => undefined}
+        />
+      )}
+    </AppShell>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <PreviewApp />
+  </StrictMode>,
+);

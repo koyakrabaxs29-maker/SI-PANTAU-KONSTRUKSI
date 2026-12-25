@@ -1,0 +1,15 @@
+{
+  "name": "si-pantau-konstruksi",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "turbo run lint",
+    "test": "pnpm -r --if-present test"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0",
+    "typescript": "^5.7.0"
+  }
+}
