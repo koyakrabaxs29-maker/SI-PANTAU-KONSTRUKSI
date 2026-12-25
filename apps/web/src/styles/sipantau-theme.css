@@ -431,3 +431,147 @@ header label,
     grid-template-columns: 1fr !important;
   }
 }
+/* [Oultra29] Brand lock pada side navbar SI-PANTAU KONSTRUKSI */
+.sp-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sp-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sp-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  color: #f8fafc;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.sp-brand-text {
+  min-width: 0;
+}
+
+.sp-brand-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6ee7b7;
+  line-height: 1.2;
+}
+
+.sp-brand-title {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.sp-brand-sub {
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+/* [Oultra29] Penyesuaian gambar logo resmi Kab. Karimun */
+.sp-brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 2px;
+  border-radius: 8px;
+}
+/* [Oultra29] Hapus background putih pada item navigasi & select Tahun Anggaran di sidebar */
+.sp-sidebar .sp-nav-item,
+.sp-sidebar button.sp-nav-item,
+.sp-sidebar button {
+  background: transparent;
+  background-color: transparent;
+  color: #e2e8f0;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+.sp-sidebar .sp-nav-item:hover,
+.sp-sidebar button.sp-nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.sp-sidebar .sp-nav-item.is-active,
+.sp-sidebar .sp-nav-item[aria-current="page"] {
+  background: rgba(14, 165, 233, 0.22);
+  border-color: rgba(125, 211, 252, 0.35);
+  color: #ffffff;
+}
+
+.sp-sidebar #sp-ta-select,
+.sp-sidebar select {
+  background-color: rgba(15, 23, 42, 0.55);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.sp-sidebar #sp-ta-select option,
+.sp-sidebar select option {
+  background-color: #0b2239;
+  color: #f8fafc;
+}
+/* [Oultra29] Logo Kabupaten Karimun tanpa background kotak */
+.sp-sidebar .sp-brand-logo {
+  width: 42px;
+  height: 42px;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0;
+  border-radius: 0;
+}
+
+.sp-sidebar .sp-brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 0;
+  border-radius: 0;
+  background: transparent !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+/* [Oultra29] Jarak lega antara header brand sidebar, menu navigasi, dan Tahun Anggaran */
+.sp-sidebar .sp-brand {
+  padding-bottom: 18px !important;
+  margin-bottom: 14px !important;
+}
+
+.sp-sidebar nav[aria-label="Menu Modul"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.sp-sidebar .sp-nav-item,
+.sp-sidebar button.sp-nav-item {
+  padding: 10px 14px;
+  margin-bottom: 2px;
+  border-radius: 10px;
+}
+
+.sp-sidebar .sp-ta-row,
+.sp-sidebar label[for="sp-ta-select"] {
+  margin-top: 8px;
+}
