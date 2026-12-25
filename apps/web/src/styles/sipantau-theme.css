@@ -1,37 +1,433 @@
+/* [Oultra29] SI-PANTAU KONSTRUKSI - Tema utama apps/web (Kab. Karimun) */
 :root {
-  --sp-brand-navy: #0F2942;
-  --sp-canvas-light: #F4F6F8;
-  --sp-surface-card: #FFFFFF;
-  --sp-border-hairline: #CBD5E1;
-  --sp-verified-emerald: #047857;
-  --sp-warning-amber: #B45309;
-  --sp-blocked-crimson: #B91C1C;
-  --sp-audit-blue: #1D4ED8;
-  --sp-sidebar-width: 240px;
+  --bg-canvas: #eef2f6;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-sidebar: #0b2239;
+  --bg-sidebar-hover: rgba(255, 255, 255, 0.10);
+  --ink-primary: #0f172a;
+  --ink-secondary: #334155;
+  --ink-muted: #64748b;
+  --border-subtle: #cbd5e1;
+  --border-light: #e2e8f0;
 }
 
-.sp-tabular {
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+.app-shell, .sipantau-shell { display: flex; min-height: 100vh; }
+
+aside, .sidebar, .sipantau-sidebar {
+  width: 264px;
+  flex-shrink: 0;
+  background: var(--bg-sidebar);
+  color: #e2e8f0;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+aside a, .sidebar a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+aside a:hover, aside a[aria-current="page"], .sidebar a:hover {
+  background: var(--bg-sidebar-hover);
+  color: #ffffff;
+}
+
+header, .topbar, .sipantau-topbar {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-light);
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+button, [type="button"], [type="submit"] {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  padding: 7px 12px;
+  cursor: pointer;
+}
+
+select, input[type="search"], input[type="text"] {
+  font-family: inherit;
+  font-size: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  padding: 6px 10px;
+}
+
+section, article, .card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+}
+
+dl > div {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+dt { font-size: 11px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; }
+dd { margin: 4px 0 0; font-size: 16px; font-weight: 700; color: var(--ink-primary); font-variant-numeric: tabular-nums; }
+
+figure {
+  margin: 0;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+figure img { display: block; width: 100%; height: 240px; object-fit: cover; background: #0f2942; }
+figcaption { padding: 12px 14px; font-size: 12px; color: var(--ink-secondary); }
+
+.sipantau-split-evidence {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+thead th {
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-light);
+}
+tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--ink-secondary);
+  vertical-align: top;
+}
+
+@media (max-width: 900px) {
+  .app-shell, .sipantau-shell { flex-direction: column; }
+  aside { width: 100%; }
+  .sipantau-split-evidence { grid-template-columns: 1fr; }
+}
+/* [Oultra29] Lock grid KPI, split bukti & tinggi sidebar apps/web */
+.app-shell,
+.sipantau-shell {
+  display: flex;
+  align-items: stretch;
+  min-height: 100vh;
+  width: 100%;
+}
+
+aside,
+.sidebar,
+.sipantau-sidebar {
+  width: 256px;
+  min-height: 100vh;
+  flex-shrink: 0;
+}
+
+.sipantau-main,
+.app-shell > div:last-child {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sipantau-kpi-grid,
+section dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.sipantau-split-evidence,
+section:has(figure) > div:last-child {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+figure img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 960px) {
+  .app-shell,
+  .sipantau-shell { flex-direction: column; }
+  aside,
+  .sidebar,
+  .sipantau-sidebar { width: 100%; min-height: auto; }
+  .sipantau-split-evidence,
+  section:has(figure) > div:last-child { grid-template-columns: 1fr; }
+}
+/* [Oultra29] Final lock ConstructionProgressPage & AppShell (apps/web) */
+.sp-tabular,
+.tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-.sp-shell {
+/* Header paket (baris 21: flex flex-wrap items-end justify-between gap-3) */
+main > div > section:first-of-type {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* KPI 3 kolom (baris 34: grid gap-3 sm:grid-cols-3) */
+main > div > section:nth-of-type(2) {
   display: grid;
-  grid-template-columns: var(--sp-sidebar-width) 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 16px;
+}
+
+main > div > section:nth-of-type(2) > div {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+/* Split bukti rencana vs lapangan di dalam komponen anak */
+[class*="split"],
+[class*="evidence"],
+[class*="compare"],
+section:has(img) > div,
+section:has(figure) > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+/* Jaga agar header/judul di dalam section tetap 1 kolom penuh */
+section > header,
+section > div:first-child:not(:has(figure)):not(:has(img)):not(:has([class*="card"])) {
+  grid-column: 1 / -1;
+}
+
+/* Sidebar & topbar konsisten */
+.app-shell,
+.sipantau-shell {
+  display: flex;
+  align-items: stretch;
   min-height: 100vh;
-  background-color: var(--sp-canvas-light);
-  color: #0F172A;
+  width: 100%;
+}
+
+aside,
+.sidebar,
+.sipantau-sidebar {
+  width: 264px;
+  min-height: 100vh;
+  flex-shrink: 0;
+}
+
+header,
+.topbar,
+.sipantau-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  main > div > section:nth-of-type(2),
+  [class*="split"],
+  [class*="evidence"],
+  [class*="compare"],
+  section:has(img) > div,
+  section:has(figure) > div {
+    grid-template-columns: 1fr;
+  }
+
+  .app-shell,
+  .sipantau-shell {
+    flex-direction: column;
+  }
+
+  aside,
+  .sidebar,
+  .sipantau-sidebar {
+    width: 100%;
+    min-height: auto;
+  }
+}
+/* [Oultra29] Exact lock sp-shell, sp-sidebar & DeviationPhotoSplitView */
+.sp-shell {
+  display: flex;
+  align-items: stretch;
+  min-height: 100vh;
+  width: 100%;
 }
 
 .sp-sidebar {
-  background-color: var(--sp-brand-navy);
-  color: #F8FAFC;
-  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  width: 264px;
+  min-height: 100vh;
+  flex-shrink: 0;
+  background: #0b2239;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
 }
 
-.sp-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background-color: var(--sp-surface-card);
-  border-bottom: 1px solid var(--sp-border-hairline);
+.sp-shell > div:last-child {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header baris atas Split Bukti tetap flex */
+section:has(figure) > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+
+/* Grid 2 kolom untuk DeviationPhotoSplitView (md:grid-cols-2) */
+section:has(figure) > div.grid,
+section:has(figure) > div:has(figure) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+figure figcaption > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+/* Konteks OPD / topbar sejajar rapi */
+.sp-shell > div:last-child > header,
+.sp-shell > div:last-child > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .sp-shell {
+    flex-direction: column;
+  }
+
+  .sp-sidebar {
+    width: 100%;
+    min-height: auto;
+  }
+
+  section:has(figure) > div.grid,
+  section:has(figure) > div:has(figure) {
+    grid-template-columns: 1fr;
+  }
+}
+/* [Oultra29] Final polish KPI row, audit header & topbar spacing */
+main > div > section:nth-of-type(2) {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  align-items: stretch;
+}
+
+main > div > section:nth-of-type(2) > div {
+  min-width: 0;
+  margin: 0;
+}
+
+main > div > section:first-of-type {
+  padding-right: 24px;
+}
+
+section:has(table) > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+header label,
+.sp-shell > div:last-child > div:first-child label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  main > div > section:nth-of-type(2) {
+    grid-template-columns: 1fr !important;
+  }
 }
