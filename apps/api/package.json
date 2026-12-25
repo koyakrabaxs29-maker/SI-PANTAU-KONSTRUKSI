@@ -2,6 +2,9 @@
   "name": "@sipantau/api",
   "version": "0.1.0",
   "private": true,
+  "dependencies": {
+    "@sipantau/shared": "workspace:*"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit"
   }
