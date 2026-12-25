@@ -45,9 +45,7 @@ function buildScopeHeaders(scope: TenantRequestScope, requestId: string): Record
   };
 }
 
-export async function fetchBsreQueue(
-  baseUrl?: string,
-  scope: TenantRequestScope,
+export async function fetchBsreQueue(scope: TenantRequestScope,
   signal?: AbortSignal,
 ): Promise<BsreQueueItem[]> {
   const requestId = `bsre-list-${Date.now()}`;
