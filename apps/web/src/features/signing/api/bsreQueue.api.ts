@@ -1,10 +1,30 @@
-// [Oultra29] Klien API antrean BSrE & penandatanganan SPM SI-PANTAU KONSTRUKSI
+// [Oultra29] Klien API antrean BSrE & retry SPM SI-PANTAU KONSTRUKSI
 import { APP_IDENTITY } from "@sipantau/shared";
+import type { BsreQueueItem } from "../components/BsreQueueTable.js";
 
 export interface TenantRequestScope {
-  tenantId?: string;
-  fiscalYear?: number;
-  roleCode?: string;
+  opdId: string;
+  tahunAnggaran: number;
+  isAuditor?: boolean;
+  actorUserId: string;
+  signerRole: "PPK_SKPD" | "PPK_UNIT" | "PA" | "KPA";
+}
+
+export interface RetryBsreJobInput {
+  jobId: string;
+  disbursementId: string;
+  documentSha256: string;
+  passphraseToken: string;
+}
+
+export interface RetryBsreJobResponse {
+  requestId: string;
+  data: {
+    jobId: string;
+    status: BsreQueueItem["status"];
+    lockedSha256Prefix?: string;
+    updatedAt: string;
+  };
 }
 
 export interface BsreQueueRequestOptions {
@@ -21,50 +41,70 @@ function resolveBsreBaseUrl(baseUrl?: string): string {
   return chosen.replace(/\/+$/, "");
 }
 
-function buildScopeHeaders(scope: TenantRequestScope, requestId?: string): Record<string, string> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    [APP_IDENTITY.auditHeader]: requestId ?? `audit-${Date.now()}`,
+function buildScopeHeaders(scope: TenantRequestScope, requestId: string): Record<string, string> {
+  return {
+    "content-type": "application/json",
+    "x-opd-id": scope.opdId,
+    "x-tahun-anggaran": String(scope.tahunAnggaran),
+    "x-is-auditor": scope.isAuditor ? "true" : "false",
+    "x-actor-user-id": scope.actorUserId,
+    "x-signer-role": scope.signerRole,
+    [APP_IDENTITY.auditHeader]: requestId,
   };
-  if (scope.tenantId) headers["x-tenant-id"] = scope.tenantId;
-  if (scope.fiscalYear) headers["x-fiscal-year"] = String(scope.fiscalYear);
-  if (scope.roleCode) headers["x-role-code"] = scope.roleCode;
-  return headers;
 }
 
 export async function fetchBsreQueue(
   scope: TenantRequestScope,
   options?: BsreQueueRequestOptions,
-): Promise<unknown> {
+): Promise<BsreQueueItem[]> {
+  const requestId = options?.requestId ?? `bsre-list-${Date.now()}`;
   const url = `${resolveBsreBaseUrl(options?.baseUrl)}${APP_IDENTITY.apiPrefix}/disbursements/bsre-queue`;
+
   const res = await fetch(url, {
     method: "GET",
-    headers: buildScopeHeaders(scope, options?.requestId),
+    headers: buildScopeHeaders(scope, requestId),
     signal: options?.signal,
   });
+
   if (!res.ok) {
-    throw new Error(`BSrE queue request failed (${res.status})`);
+    throw new Error(`BSRE_QUEUE_FETCH_FAILED: HTTP ${res.status}`);
   }
-  return res.json();
+
+  const payload = (await res.json()) as { data?: BsreQueueItem[]; items?: BsreQueueItem[] };
+  if (Array.isArray(payload.data)) return payload.data;
+  if (Array.isArray(payload.items)) return payload.items;
+  return [];
 }
 
-export async function signDisbursementSpm(
+export async function retryBsreSigningJob(
   scope: TenantRequestScope,
-  disbursementId: string,
-  payload: unknown,
+  input: RetryBsreJobInput,
   options?: BsreQueueRequestOptions,
-): Promise<unknown> {
+): Promise<RetryBsreJobResponse> {
+  const requestId =
+    options?.requestId ?? `bsre-retry:${input.jobId}:${input.documentSha256.slice(0, 12)}`;
   const url = `${resolveBsreBaseUrl(options?.baseUrl)}${APP_IDENTITY.apiPrefix}/disbursements/${encodeURIComponent(
-    disbursementId,
-  )}/sign`;
+    input.disbursementId,
+  )}/sign-spm`;
+
   const res = await fetch(url, {
     method: "POST",
-    headers: buildScopeHeaders(scope, options?.requestId),
-    body: JSON.stringify(payload),
+    headers: buildScopeHeaders(scope, requestId),
+    body: JSON.stringify({
+      jobId: input.jobId,
+      disbursementId: input.disbursementId,
+      signerRole: scope.signerRole,
+      actorUserId: scope.actorUserId,
+      documentSha256: input.documentSha256,
+      passphraseToken: input.passphraseToken,
+      idempotencyKey: requestId,
+    }),
     signal: options?.signal,
   });
+
   if (!res.ok) {
-    throw new Error(`BSrE sign request failed (${res.status})`);
+    throw new Error(`BSRE_RETRY_FAILED: HTTP ${res.status}`);
   }
-  return res.json();
+
+  return (await res.json()) as RetryBsreJobResponse;
 }

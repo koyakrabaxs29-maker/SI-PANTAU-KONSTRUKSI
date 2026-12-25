@@ -66,7 +66,7 @@ export function useBsreQueue({ baseUrl, scope, pollIntervalMs = 15_000 }: UseBsr
       );
 
       try {
-        const res = await retryBsreSigningJob(baseUrl, scope, input);
+        const res = await retryBsreSigningJob(scope, input, { baseUrl });
         setItems((prev) =>
           prev.map((item) =>
             item.jobId === input.jobId
