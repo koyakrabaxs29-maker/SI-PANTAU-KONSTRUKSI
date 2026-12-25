@@ -6,6 +6,8 @@
     "@sipantau/shared": "workspace:*"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
-  }
+    "typecheck": "tsc --noEmit",
+    "dev": "node --experimental-strip-types src/server.ts"
+  },
+  "type": "module"
 }

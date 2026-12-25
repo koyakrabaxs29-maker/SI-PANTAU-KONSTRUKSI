@@ -1,6 +1,6 @@
 // [Oultra29] Entry kerangka backend SI-PANTAU KONSTRUKSI
 import { APP_IDENTITY, type ApiHealthResponse } from '@sipantau/shared';
-import { listBsreQueue } from './routes/bsreQueue';
+import { listBsreQueue } from './routes/bsreQueue.ts';
 
 export interface HealthPayload extends ApiHealthResponse {}
 
