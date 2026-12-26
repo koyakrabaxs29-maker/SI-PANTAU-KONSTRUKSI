@@ -1,4 +1,19 @@
 // [Oultra29] Kontrak bersama frontend, backend, dan mobile SI-PANTAU KONSTRUKSI
+export {
+  ROLE_CODES,
+  EXTERNAL_ROLES,
+  FINANCE_ROLES,
+  type RoleCode,
+} from './roles.js';
+
+import type { DisbursementStatus } from './state-machine.js';
+
+export {
+  type ProgressStatus,
+  type DisbursementStatus,
+  canSignSpmDraft,
+} from './state-machine.js';
+
 export type NavKey = 'overview' | 'progress' | 'verify' | 'audit' | string;
 
 export const APP_IDENTITY = {
@@ -12,43 +27,41 @@ export const APP_IDENTITY = {
 
 export const FINANCE_ROLE_CODES = {
   PPK_SKPD: 'PPK_SKPD',
-  BENDAHARA_PENGELUARAN: 'BENDAHARA_PENGELUARAN',
-  VERIFIKATOR_KEUANGAN: 'VERIFIKATOR_KEUANGAN',
-  PA_KPA: 'PA_KPA',
-  INSPEKTORAT: 'INSPEKTORAT',
+  PPK_UNIT: 'PPK_UNIT',
+  BENDAHARA: 'BENDAHARA',
+  PA: 'PA',
+  KPA: 'KPA',
 } as const;
 
-export const FINANCE_ROLES = new Set<string>(Object.values(FINANCE_ROLE_CODES));
-
-export type RoleCode =
-  | (typeof FINANCE_ROLE_CODES)[keyof typeof FINANCE_ROLE_CODES]
-  | string;
-
-export type DisbursementStatus =
+export type ExtendedDisbursementStatus =
+  | DisbursementStatus
   | 'DRAFT'
-  | 'SPP_DRAFT'
   | 'SPP_RETURNED'
   | 'DIAJUKAN'
   | 'VERIFIKASI'
-  | 'VERIFIED_READY_SPM'
-  | 'SPM_SIGNED'
   | 'PERLU_REVISI'
   | 'DISETUJUI'
   | 'DITOLAK'
   | 'CAIR';
 
-export function resolveVerifierRole(hasKpaOrRole?: boolean | string | null): RoleCode {
-  if (typeof hasKpaOrRole === 'string' && hasKpaOrRole.trim().length > 0) {
-    return hasKpaOrRole.trim();
+export function resolveVerifierRole(hasKpaOrRole?: boolean | string | null): 'PPK_SKPD' | 'PPK_UNIT' {
+  if (typeof hasKpaOrRole === 'string') {
+    const normalized = hasKpaOrRole.trim().toUpperCase();
+    if (normalized === 'PPK_UNIT' || normalized === 'PPK_SKPD') {
+      return normalized;
+    }
   }
-  return FINANCE_ROLE_CODES.VERIFIKATOR_KEUANGAN;
+  return hasKpaOrRole === true ? 'PPK_UNIT' : 'PPK_SKPD';
 }
 
-export function resolveSignatoryRole(hasKpaOrRole?: boolean | string | null): RoleCode {
-  if (typeof hasKpaOrRole === 'string' && hasKpaOrRole.trim().length > 0) {
-    return hasKpaOrRole.trim();
+export function resolveSignatoryRole(hasKpaOrRole?: boolean | string | null): 'PA' | 'KPA' {
+  if (typeof hasKpaOrRole === 'string') {
+    const normalized = hasKpaOrRole.trim().toUpperCase();
+    if (normalized === 'KPA' || normalized === 'PA') {
+      return normalized;
+    }
   }
-  return hasKpaOrRole === true ? 'KPA' : FINANCE_ROLE_CODES.PA_KPA;
+  return hasKpaOrRole === true ? 'KPA' : 'PA';
 }
 
 export interface ApiHealthResponse {
@@ -56,3 +69,4 @@ export interface ApiHealthResponse {
   service: 'sipantau-api';
   year: number;
 }
+export { calculateTerminPayment, type TerminCalculationInput } from './finance.js';

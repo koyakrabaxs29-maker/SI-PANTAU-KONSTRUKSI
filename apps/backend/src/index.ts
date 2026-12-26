@@ -65,7 +65,7 @@ export async function startBackendServer() {
   await app.listen({ port: config.port, host: config.host });
   app.log.info(
     { port: config.port, host: config.host, owner: "Oultra29" },
-    `${APP_IDENTITY.name} API aktif`,
+    `${APP_IDENTITY.appName} API aktif`,
   );
 
   return { app, pool };

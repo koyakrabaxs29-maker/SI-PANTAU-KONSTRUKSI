@@ -95,7 +95,7 @@ export function registerHealthAndRoutes(
       await client.query("SELECT 1");
       return reply.code(200).send({
         status: "ok",
-        app: APP_IDENTITY.name,
+        app: APP_IDENTITY.appName,
         apiPrefix: APP_IDENTITY.apiPrefix,
         owner: "Oultra29",
       });
