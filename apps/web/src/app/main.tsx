@@ -7,6 +7,7 @@ import { DisbursementVerificationPage } from "../features/disbursements/pages/Di
 import { PpkContractsPanel } from "../features/contracts/PpkContractsPanel.js";
 
 function PreviewApp() {
+  const activeOpdId = "dpupr-karimun";
   const [tab, setTab] = useState<"contracts" | "progress" | "verify">("contracts");
   const [year, setYear] = useState<number>(2026);
 
@@ -20,7 +21,7 @@ function PreviewApp() {
     <AppShell
       scope={{
         opdName: "DPUPR Kabupaten Karimun",
-        opdId: "dpupr-karimun",
+        opdId: activeOpdId,
         tahunAnggaran: year,
         actorRole: "PPK_SKPD",
       }}
@@ -53,7 +54,7 @@ function PreviewApp() {
       </div>
 
       {tab === "contracts" ? (
-        <PpkContractsPanel opdId="dpupr-karimun" tahunAnggaran={year} />
+        <PpkContractsPanel opdId={activeOpdId} tahunAnggaran={year} />
       ) : tab === "progress" ? (
         <ConstructionProgressPage
           paketCode="KRM-2026-04"
