@@ -95,6 +95,19 @@ const server = http.createServer((req, res) => {
       return;
     }
 
+    if (method === 'GET' && urlPath === `${APP_IDENTITY.apiPrefix}/ppk/contracts`) {
+      const parsed = new URL(req.url ?? '/', 'http://127.0.0.1');
+      const opdId = parsed.searchParams.get('opdId');
+      const taRaw = parsed.searchParams.get('tahunAnggaran');
+      const tahunAnggaran = taRaw ? Number(taRaw) : null;
+      const data = listPpkContracts({
+        opdId,
+        tahunAnggaran: Number.isFinite(tahunAnggaran) ? tahunAnggaran : null,
+      });
+      res.writeHead(200);
+      res.end(JSON.stringify({ data }));
+      return;
+    }
     if (method === 'GET' && urlPath === `${APP_IDENTITY.apiPrefix}/disbursements/bsre-queue`) {
       const items = listBsreQueueRecords();
       res.writeHead(200);
