@@ -20,9 +20,11 @@ export function PpkContractsPanel({ opdId, tahunAnggaran }: PpkContractsPanelPro
   const [items, setItems] = useState<PpkContractRow[]>(FALLBACK_CONTRACTS);
   const [selectedId, setSelectedId] = useState<string>(FALLBACK_CONTRACTS[0]?.id ?? '');
   const [query, setQuery] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
+  const [usingFallback, setUsingFallback] = useState<boolean>(true);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     const params = new URLSearchParams();
     if (opdId) params.set('opdId', opdId);
     if (tahunAnggaran) params.set('tahunAnggaran', String(tahunAnggaran));
@@ -30,22 +32,35 @@ export function PpkContractsPanel({ opdId, tahunAnggaran }: PpkContractsPanelPro
     const url = `${APP_IDENTITY.apiPrefix}/ppk/contracts${qs ? `?${qs}` : ''}`;
 
     void (async () => {
+      setLoading(true);
       try {
-        const res = await fetch(url);
-        if (!res.ok) return;
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) {
+          if (!controller.signal.aborted) {
+            setUsingFallback(true);
+            setLoading(false);
+          }
+          return;
+        }
         const json = (await res.json()) as { data?: PpkContractRow[]; items?: PpkContractRow[] };
         const rows = Array.isArray(json.data) ? json.data : json.items;
-        if (active && rows && rows.length > 0) {
+        if (!controller.signal.aborted && Array.isArray(rows)) {
           setItems(rows);
-          setSelectedId((prev) => prev || rows[0].id);
+          setUsingFallback(false);
+          setSelectedId((prev) => (rows.some((r) => r.id === prev) ? prev : rows[0]?.id ?? ''));
+          setLoading(false);
         }
-      } catch {
-        // Pertahankan fixture lokal saat API belum menyala
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        if (!controller.signal.aborted) {
+          setUsingFallback(true);
+          setLoading(false);
+        }
       }
     })();
 
     return () => {
-      active = false;
+      controller.abort();
     };
   }, [opdId, tahunAnggaran]);
 
@@ -75,6 +90,7 @@ export function PpkContractsPanel({ opdId, tahunAnggaran }: PpkContractsPanelPro
           <h2>Daftar Kegiatan &amp; Pekerjaan Kontrak (PPK)</h2>
           <p>
             {filtered.length} paket • Total Nilai Kontrak: <strong>{formatIdr(totalValue)}</strong>
+            {loading ? ' • Memuat data...' : usingFallback ? ' • Mode Fixture Lokal' : ' • Data API'}
           </p>
         </div>
         <input
@@ -101,27 +117,39 @@ export function PpkContractsPanel({ opdId, tahunAnggaran }: PpkContractsPanelPro
             </tr>
           </thead>
           <tbody>
-            {filtered.map((row) => (
-              <tr
-                key={row.id}
-                onClick={() => setSelectedId(row.id)}
-                className={selected?.id === row.id ? 'is-selected' : undefined}
-              >
-                <td>
-                  <strong>{row.workPackageName}</strong>
-                  <div>{row.activityName}</div>
-                </td>
-                <td>{row.contractNumber}</td>
-                <td>{row.contractDateIso}</td>
-                <td>{formatIdr(row.contractValueIdr)}</td>
-                <td>
-                  {row.executionPeriodDays} hari ({row.startDateIso} s.d. {row.endDateIso})
-                </td>
-                <td>{row.contractorName}</td>
-                <td>{row.supervisorConsultantName}</td>
-                <td>{row.status}</td>
+            {loading ? (
+              <tr>
+                <td colSpan={8}>Memuat daftar kontrak PPK...</td>
               </tr>
-            ))}
+            ) : filtered.length === 0 ? (
+              <tr>
+                <td colSpan={8}>
+                  Tidak ada kontrak PPK untuk {opdId ?? 'semua OPD'} TA {tahunAnggaran ?? 'semua tahun'}.
+                </td>
+              </tr>
+            ) : (
+              filtered.map((row) => (
+                <tr
+                  key={row.id}
+                  onClick={() => setSelectedId(row.id)}
+                  className={selected?.id === row.id ? 'is-selected' : undefined}
+                >
+                  <td>
+                    <strong>{row.workPackageName}</strong>
+                    <div>{row.activityName}</div>
+                  </td>
+                  <td>{row.contractNumber}</td>
+                  <td>{row.contractDateIso}</td>
+                  <td>{formatIdr(row.contractValueIdr)}</td>
+                  <td>
+                    {row.executionPeriodDays} hari ({row.startDateIso} s.d. {row.endDateIso})
+                  </td>
+                  <td>{row.contractorName}</td>
+                  <td>{row.supervisorConsultantName}</td>
+                  <td>{row.status}</td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
