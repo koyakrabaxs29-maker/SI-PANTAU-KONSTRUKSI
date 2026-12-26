@@ -20,14 +20,22 @@ function PreviewApp() {
     <AppShell
       scope={{
         opdName: "DPUPR Kabupaten Karimun",
-        opdId: "opd-karimun-01",
+        opdId: "dpupr-karimun",
         tahunAnggaran: year,
         actorRole: "PPK_SKPD",
       }}
       navItems={navItems}
       onChangeFiscalYear={setYear}
+      onSelectNav={(key) => { if (key === "contracts" || key === "progress" || key === "verify") setTab(key); }}
     >
       <div className="mb-4 flex gap-2">
+        <button
+          type="button"
+          onClick={() => setTab("contracts")}
+          className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900"
+        >
+          Kontrak PPK
+        </button>
         <button
           type="button"
           onClick={() => setTab("progress")}
@@ -44,7 +52,9 @@ function PreviewApp() {
         </button>
       </div>
 
-      {tab === "progress" ? (
+      {tab === "contracts" ? (
+        <PpkContractsPanel opdId="dpupr-karimun" tahunAnggaran={year} />
+      ) : tab === "progress" ? (
         <ConstructionProgressPage
           paketCode="KRM-2026-04"
           paketName="Peningkatan Jalan Lingkar Kundur"
