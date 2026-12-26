@@ -1,4 +1,3 @@
-import { listPpkContracts } from "./routes/ppkContracts.ts";
 // [Oultra29] Server HTTP lokal SI-PANTAU KONSTRUKSI API
 import http from 'node:http';
 import { APP_IDENTITY } from '@sipantau/shared';
@@ -8,6 +7,7 @@ import {
   listBsreQueueRecords,
   type SignSpmRequestBody,
 } from './routes/bsreQueue.ts';
+import { listPpkContracts } from "./routes/ppkContracts.ts";
 
 // [Oultra29] Helper baca env aman tanpa deklarasi global process
 function readRuntimeEnv(): Record<string, string | undefined> {
