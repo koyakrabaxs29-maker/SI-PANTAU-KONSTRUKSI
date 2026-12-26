@@ -18,7 +18,7 @@ export interface PpkContractRecord {
   status: 'BERJALAN' | 'SERAH_TERIMA_PROVISIONAL' | 'SIAP_SPM' | 'TERKENDALA';
 }
 
-const PPK_CONTRACTS_SEED: PpkContractRecord[] = [
+const PPK_CONTRACTS_SEED: readonly PpkContractRecord[] = [
   {
     id: 'ctr-krm-2026-001',
     opdId: 'dpupr-karimun',
@@ -61,9 +61,16 @@ export function listPpkContracts(filters: {
   opdId?: string | null;
   tahunAnggaran?: number | null;
 }): PpkContractRecord[] {
+  const normalizedOpdId = filters.opdId?.trim().toLowerCase() || null;
+  const hasValidYear =
+    typeof filters.tahunAnggaran === 'number' &&
+    Number.isInteger(filters.tahunAnggaran) &&
+    filters.tahunAnggaran >= 2000 &&
+    filters.tahunAnggaran <= 2100;
+
   return PPK_CONTRACTS_SEED.filter((row) => {
-    if (filters.opdId && row.opdId !== filters.opdId) return false;
-    if (filters.tahunAnggaran && row.tahunAnggaran !== filters.tahunAnggaran) return false;
+    if (normalizedOpdId && row.opdId.toLowerCase() !== normalizedOpdId) return false;
+    if (hasValidYear && row.tahunAnggaran !== filters.tahunAnggaran) return false;
     return true;
-  });
+  }).map((row) => ({ ...row }));
 }
