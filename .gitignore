@@ -5,3 +5,4 @@ dist/
 backups/git-bundles/*.bundle
 backups/git-bundles/*.json
 backups/
+.bundles/
