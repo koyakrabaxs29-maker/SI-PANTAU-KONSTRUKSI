@@ -1,9 +1,9 @@
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles/sipantau-theme.css";
-import { AppShell, type NavItem } from "./shell/AppShell.js";
-import { ConstructionProgressPage } from "./features/progress/pages/ConstructionProgressPage.js";
-import { DisbursementVerificationPage } from "./features/disbursements/pages/DisbursementVerificationPage.js";
+import { AppShell, type NavItem } from "../components/AppShell.js";
+import { ConstructionProgressPage } from "../features/progress/pages/ConstructionProgressPage.js";
+import { DisbursementVerificationPage } from "../features/disbursements/pages/DisbursementVerificationPage.js";
 
 function PreviewApp() {
   const [tab, setTab] = useState<"progress" | "verify">("progress");
