@@ -4,13 +4,15 @@ import "./styles/sipantau-theme.css";
 import { AppShell, type NavItem } from "../components/AppShell.js";
 import { ConstructionProgressPage } from "../features/progress/pages/ConstructionProgressPage.js";
 import { DisbursementVerificationPage } from "../features/disbursements/pages/DisbursementVerificationPage.js";
+import { PpkContractsPanel } from "../features/contracts/PpkContractsPanel.js";
 
 function PreviewApp() {
-  const [tab, setTab] = useState<"progress" | "verify">("progress");
+  const [tab, setTab] = useState<"contracts" | "progress" | "verify">("contracts");
   const [year, setYear] = useState<number>(2026);
 
   const navItems: NavItem[] = [
-    { id: "progress", label: "Progres & Deviasi", href: "#progress", active: tab === "progress" },
+        { id: "contracts", label: "Kontrak PPK", href: "#contracts", active: tab === "contracts" },
+{ id: "progress", label: "Progres & Deviasi", href: "#progress", active: tab === "progress" },
     { id: "verify", label: "Verifikasi SPP-LS", href: "#verify", active: tab === "verify" },
   ];
 
